@@ -1,0 +1,6 @@
+#!/bin/bash
+# show the code in Voila (it hides code by default); readers can then hide it with the buttons
+set -euo pipefail
+mkdir -p ~/.jupyter
+echo '{"VoilaConfiguration": {"strip_sources": false}}' > ~/.jupyter/jupyter_server_config.json
+echo '{"VoilaConfiguration": {"strip_sources": false}}' > ~/.jupyter/voila.json
