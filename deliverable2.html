@@ -8138,11 +8138,12 @@ body, .jp-Notebook {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p class="kicker">stop 1 of 4 · check-in</p>
-<h2 id="part-1:-the-scenario">part 1: the scenario<a class="anchor-link" href="#part-1:-the-scenario">¶</a></h2><h3 id="clinic-waiting-room:">clinic waiting room:<a class="anchor-link" href="#clinic-waiting-room:">¶</a></h3><p>we are looking at the distribution of wait times in minutes. it follows a gamma distribution.
-what is a gamma distribution you may ask? --&gt; it's a distribution that models how long you wait for event(s) to happen!</p>
-<p><strong>shape</strong> is how many events you are waiting for: in our case, it's 2. this could mean 2 stages such as a check-in, then waiting for an examination room.</p>
-<p><strong>scale</strong> is the average waiting time per step, varying the graph horizontally. a bigger scale means a longer wait time, per stage: ours is 7.5.</p>
-<p>shape and scale together (multiplied) is the <strong>average wait (15 minutes).</strong> not too shabby.</p>
+<h2 id="part-1:-the-scenario">part 1: the scenario<a class="anchor-link" href="#part-1:-the-scenario">¶</a></h2><h3 id="clinic-waiting-room:">clinic waiting room:<a class="anchor-link" href="#clinic-waiting-room:">¶</a></h3><p>we are looking at the distribution of wait times, measured in minutes. for this example, wait times follow a gamma distribution.</p>
+<p>so, what exactly is a gamma distribution? think of it as a distribution that models how long it takes for a certain number of events to happen. in our clinic, we can imagine patients going through two stages, such as checking in and then waiting for an examination room.</p>
+<p><strong>shape</strong> = how many stages/events we're modeling. in our case, it's 2, such as a check-in, then waiting for an examination room.</p>
+<p><strong>scale</strong> = how much time each stage contributes to the overall wait. a larger scale stretches teh distribution out, meaning patients generally wait longer. ours is 7.5 minutes.</p>
+<p>when we multiply the shape by the scale, we get the <strong>expected (average) wait time: 2 x 7.5 = 15 minutes</strong></p>
+<p>not too shabby. but, not everyone will wait exactly 15 minutes, which is why looking at the entire distribution is important!</p>
 </div>
 </div>
 </div>
@@ -8154,8 +8155,9 @@ what is a gamma distribution you may ask? --&gt; it's a distribution that models
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>this chunk loads the tools: <strong>numpy</strong> (random numbers + math), <strong>pandas</strong> (tables), and <strong>matplotlib</strong> (plots). the color block gives every figure a doctor's office feel.</p>
-<p>then it sets up the scenario: shape = 2, scale = 7.5, so the true mean wait is 2 × 7.5 = <strong>15 minutes</strong> (as explained above). the fixed seed means anyone who reruns this gets the exact same numbers.</p>
+<p>the first chunk loads the tools we'll need: <strong>numpy</strong> (random numbers + math), <strong>pandas</strong> (organizing results into tables), and <strong>matplotlib</strong> (plots). the color block gives every figure a doctor's office feel.</p>
+<p>then it sets up the gamma distribution: shape = 2 and scale = 7.5. hence our true average wait time (15 minutes).</p>
+<p>finally, the fixed seed means anyone who reruns this gets the exact same numbers. this makes the analysis easier to check &amp; compare because the simulation is reproducible.</p>
 </div>
 </div>
 </div>
@@ -8238,7 +8240,7 @@ what is a gamma distribution you may ask? --&gt; it's a distribution that models
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="the-density,-and-checking-the-random-number-generator">the density, and checking the random number generator<a class="anchor-link" href="#the-density,-and-checking-the-random-number-generator">¶</a></h3><p>numpy's <code>rng.gamma(shape, scale, size)</code> uses the same shape/scale setup as the formula below; the histogram of 100,000 draws should sit on the curve.</p>
+<h3 id="the-density,-and-checking-the-random-number-generator">the density, and checking the random number generator<a class="anchor-link" href="#the-density,-and-checking-the-random-number-generator">¶</a></h3><p>numpy's <code>rng.gamma(shape, scale, size)</code> generates random observations from a gamma distribution using the same shape and scale parameters we've already defined.</p>
 </div>
 </div>
 </div>
@@ -8250,8 +8252,9 @@ what is a gamma distribution you may ask? --&gt; it's a distribution that models
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>writes out the gamma density formula, draws <strong>100,000</strong> synthetic wait times, and lays a histogram of them over the curve (for easier interpretation). if the bars hug the curve, the random number generator is giving us the distribution we think it is.
-YAY!</p>
+<p>here, we generate <strong>100,000</strong> synthetic wait times and compare their histogram to the theoretical gamma density curve. the curve represents what we expect the distribution to look like mathematically, while the histogram shows what our simulate data actually looks like</p>
+<p>if the bars hug the curve, its a good sign that our random number generator is producing the distribution intended to simulate.</p>
+<p>YAY!</p>
 </div>
 </div>
 </div>
@@ -8307,8 +8310,9 @@ YAY!</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>there is a strong right skew: the mode is 7.5 &lt; median of 12.6 &lt; mean of 15. the long tail pulls the mean up so about <strong>59% of patients wait less than the "average"</strong></p>
-<p>the tail is significant! about <strong>9% wait over 30 minutes</strong> and about <strong>1.7% wait over 45 minutes</strong>.</p>
+<p>the distribution is <strong>strongly right-skewed:</strong> most patients have relatively shorter waits, but a smaller group experiences much longer waits. we can see this in the relationship between the mode (7.5 minutes), median (about 12.6 minutes), and mean (15 minutes).</p>
+<p>the long right tail pulls the mean upward, which explains why the average is higher than the median. approximately <strong>59% of patients wait less than the average of 15 minutes</strong>.</p>
+<p>the right tail is also important because it shows that some patients experience significantly longer waits. about <strong>9% wait more than 30 minutes</strong>, while approximately <strong>1.7% wait more than 45 minutes</strong>.</p>
 </div>
 </div>
 </div>
@@ -8320,7 +8324,8 @@ YAY!</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>the gif maker. each animation is drawn once with matplotlib, saved in the <code>gifs/</code> folder, and reused after that, so the page loads fast. the gifs use <strong>their own random generators</strong>, so they never change any number in the main analysis. the last frame is also saved as a still image, which is what shows up in the PDF.</p>
+<p>the gif maker. this section sets up the animations throughout the notebook. each gif is drawn once with matplotlib, saved in the <code>gifs/</code> folder, and reused after that, so the page loads fast.</p>
+<p>the gifs use <strong>their own random generators</strong>, so they never change any number in the main analysis. the last frame is also saved as a still image, which is what shows up in the PDF.</p>
 </div>
 </div>
 </div>
@@ -8367,7 +8372,8 @@ YAY!</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>patients walk in one after another. each frame lets more of them through the door (1 → 100,000) and redraws the histogram of their waits on top of the gamma curve, plus the running average.</p>
+<p>this animation shows what happens as more &amp; more patients enter our simulated clinic. it starts with 1 and gradually increases to 100,000.</p>
+<p>as patients walk in after another, the histogram is updated to show the distribution of wait times. we also watch the running average move as more patients are included.</p>
 </div>
 </div>
 </div>
@@ -8444,8 +8450,12 @@ YAY!</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>generate one pretend study: <strong>100</strong> patients' wait times, averaged, minus the true mean of 15. that difference is this study's <strong>error</strong>.
-we want a SMALL error, self-explanatory, but we want to change sample size (study size) and see how it adjusts the error... more to come...</p>
+<p>let's start with one pretend study involving <strong>100 patients</strong>. we calculate their average wait time and compare it to the true population mean of 15 minutes.</p>
+<p>the difference between our estimated average &amp; the actual average is called:
+<strong>sampling error</strong> = <em>sample mean - true population mean</em>.</p>
+<p>ideally, we want to be as close to zero as possible (pretty accurate estimate of the actual population mean)</p>
+<p>result depends partly on which patients happen to end up in our sample. another group of 100 patients could give us a different average &amp; a different error.</p>
+<p>sooooo, we are going to experiment with sample size! does including more patients actually make our estimates more accurate? and if so, how much more data do we need?</p>
 </div>
 </div>
 </div>
@@ -8485,8 +8495,10 @@ we want a SMALL error, self-explanatory, but we want to change sample size (stud
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>the error is +0.37 minutes. is that big? well, one number can't say. so we repeat!
-theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp womppppp.</p>
+<p>our sample has an error of +0.37 minutes (average wait was 0.37 minutes higher than the true population mean).</p>
+<p>but, is that big? well, one number can't say. so we repeat!</p>
+<p>based on theoretical standard error, a typical sampling error with n = 100 is about 1.06 (since 0.37 is smaller, it's pretty ordinary).</p>
+<p>time for more simulations!</p>
 </div>
 </div>
 </div>
@@ -8497,7 +8509,8 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="many-studies">many studies<a class="anchor-link" href="#many-studies">¶</a></h3><p><code>sim_errors</code> runs <strong>R</strong> fake studies of size <strong>n</strong> at once and returns each study's error (estimate − truth).</p>
+<h3 id="many-studies">many studies<a class="anchor-link" href="#many-studies">¶</a></h3><p>now we're moving from one pretend study to many. <code>sim_errors</code> allows us to repeat the same experiment thousands of times &amp; see how much the results change from sample to sample.</p>
+<p>it runs <strong>R separate</strong> studies of size <strong>n</strong>, and returns the sampling error from every study. it lets us look at a distribution of possible errors rather than relying on one result.</p>
 </div>
 </div>
 </div>
@@ -8509,8 +8522,8 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>the workhorse. it runs <strong>R</strong> pretend studies at once (each row of an <strong>R × n table</strong> is one study of <strong>n</strong> patients), applies the <strong>estimator</strong> to every row, and subtracts the <strong>truth</strong>. it returns raw errors.</p>
-<p>the <strong>estimator is the average by default</strong>, but any function can be swapped in (we do that later).</p>
+<p>the workhorse. it generates an <strong>R x n table</strong>, where each row represents one study &amp; each column represents another patient in that study. for every row, the function calculates an estimate &amp; subtracts the true population value (one sampling error per study).</p>
+<p>by default, the estimator is the sample mean, but we can switch it out for other estimators later in the notebook (when we look at quantiles).</p>
 </div>
 </div>
 </div>
@@ -8551,7 +8564,9 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>runs 2,000 studies <strong>(R)</strong> at each of <strong>n = 25, 100, 400</strong> and draws a histogram of the errors for each. 'sharex/sharey' is key! otherwise, matplotlib (our plotting tool) would zoom each panel separately and all three would look equally wide.</p>
+<p>here, we run <strong>2,000 separate studies</strong> for each sample size: n = 25, 100, and 400. we then create a histogram of the sampling errors from each group.</p>
+<p><strong>the goal is to compare how the distribution changes as we increase the number of patients in each study</strong></p>
+<p><code>sharex=True</code> and <code>sharey=True</code> are important because it forces all three histograms to use the same axis scales. without it, Matplotlib might automatically zoom in/out on each graph, making the differences harder to recognize.</p>
 </div>
 </div>
 </div>
@@ -8602,9 +8617,10 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="keypoint">
-<p><strong>center:</strong> all three are centered on 0, meaning the sample <em>mean</em> is <em>unbiased</em>.</p>
-<p><strong>spread:</strong> the SD goes 2.12 --&gt; 1.06 --&gt; 0.53 minutes. meaning, <em>4x the patients halves the spread</em>. this is <strong>standard error,</strong> σ/√n = 10.6/√n.</p>
-<p><strong>shape:</strong> at n = 25, there's a slight right skew. by n = 400, it looks normal. we call this the <em>central limit theorem</em>.</p>
+<p><strong>center:</strong> all three distributions are centered around zero. this means the sample mean is an <em>unbiased estimator</em> of the population mean. in other words, if we repeated the study enough times, our estimates would average out to the true value of 15.</p>
+<p><strong>spread:</strong> the standard deviation of the errors decreases from 2.12 to 1.06 to 0.53 minutes as the sample size increases from 25 to 100 to 400. this is the <strong>standard error,</strong> calculated using σ/√n = 10.6/√n. notice that quadrupling the sample size cuts the standard error in half. larger samples produce more consistent estimates because individual patients have less influence on the overall average.</p>
+<p><strong>shape:</strong> at n = 25, the error distribution still has a slight right skew, reflecting the shape of the original gamma distribution. however, by n = 400, the distribution looks much closer to a normal distribution. this is an example of the <strong>central limit theorem</strong>, which tells us that the sampling distribution of the sample mean becomes approximately normal as the sample size increases, even when teh original population is not normally distributed.</p>
+<p><strong>increasing the sample size doesn't change the center of our estimates, but it makes them less spread out and more predictable</strong></p>
 </div>
 </div>
 </div>
@@ -8617,7 +8633,10 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>the same 2,000-study experiment as the three panels above, but now <strong>n keeps doubling</strong> from 10 to 1,280 patients per study. the x-axis never changes, so you can watch the error distribution squeeze in. the dark curve is the normal curve with SD σ/√n.</p>
+<p>this animation repeats the same experiment with 2,000 simulated studies, but now the sample size keeps doubling from 10 to 1,280 patients.</p>
+<p>the x-axis stays fixed so we can clearly see the sampling distributions getting narrower as more patients are included.</p>
+<p>the dark curve represents the normal distribution with a standard deviation equal to σ/√n. as sample size increases, the standard error gets smaller, and the normal curve becomes narrower.</p>
+<p><strong>larger samples reduce the amount of random variation in our estimates</strong></p>
 </div>
 </div>
 </div>
@@ -8683,10 +8702,14 @@ theory says a typical miss at n = 100 is about 1.06, so +0.37 is ordinary. womp 
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p class="kicker">stop 3 of 4 · the exam room</p>
-<h2 id="part-3:-how-the-error-shrinks">part 3: how the error shrinks<a class="anchor-link" href="#part-3:-how-the-error-shrinks">¶</a></h2><h3 id="mean-squared-error">mean squared error<a class="anchor-link" href="#mean-squared-error">¶</a></h3><p>$$
-\text{MSE} = \frac{1}{R} \sum_{i=1}^{R} \left( \hat{\theta}_{i} - \theta \right)^{2}
-$$</p>
-<!-- TODO (you): explain MSE in plain words. note the units are minutes², not minutes. -->
+<h2 id="part-3:-how-the-error-shrinks">part 3: how the error shrinks<a class="anchor-link" href="#part-3:-how-the-error-shrinks">¶</a></h2><h3 id="mean-squared-error">mean squared error<a class="anchor-link" href="#mean-squared-error">¶</a></h3><p><strong>mean squared error, or (MSE)</strong> measures how far our estimates are from the actual prediction value on average.</p>
+<p>to calculate it, we take the error from each simulated study, square it, and then calculate the average of those squared errors.</p>
+<p>why square the errors? because some estimates will be too high &amp; others too low. if we simply averaged the errors, they could cancel each other out &amp; make our estimates look more accurate than they actually are. squaring prevents that from happening and also gives larger errors more weight.</p>
+<p><strong>lower MSE</strong> means predictions are closer to the actual values
+<strong>higher MSE</strong> means predictions are farther from the actual values.</p>
+<ul>
+<li>MSE is measure in <strong>minutes squared</strong>, not minutes, because we squared the original errors. we'll take the square root later to get back to a measurement that makes more sense in our clinic example.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -8698,10 +8721,11 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>[θ in the formula is "the true value being estimated" (mean = 15). it isn't theta = 7.5 in the code]</p>
-<p>for n = 10, 20, 40, …, 5120 (doubling each time), runs <strong>4,000</strong> studies <strong>(R)</strong>, squares every error, and averages them --&gt; that's the <strong>MSE</strong> for that n. the result is a table with one row per n.</p>
-<p>we square the errors so that positive &amp; negative errors don't cancel &amp; we can penalize big misses!</p>
-<p>with zero bias, the mean's MSE is 112.5/n.</p>
+<p>quick note: θ in the MSE formula represents the true value we're trying to estimate (15 minutes). it's different from <code>theta = 7.5</code> scale parameter used in our gamma distribution.</p>
+<p>for each sample size, starting at n = 10 &amp; doubling up to n = 5,120, we run 4,000 simulated studies. calculate the sampling error for each study, square those errors, &amp; average them to get the MSE for that particular sample size.</p>
+<p>since the mean is unbiased in this scenario, its MSE is equal to its variance. the theoretical relationship is: MSE = 112.5/n.</p>
+<p>this means that MSE decreases as sample size increases. if we multiply the sample size by four, the MSE should decrease to approximately one-fourth its original value.</p>
+<p><em>let's see whether our simlulated results follow that pattern.</em></p>
 </div>
 </div>
 </div>
@@ -8823,7 +8847,8 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>plots the same MSE table twice: regular axes on the left, <strong>log-log</strong> axes on the right.</p>
+<p>this section plots the same MSE results two different ways: regular axes on the left, <strong>log-log</strong> axes on the right.</p>
+<p>the regular graph is useful for seeing how quickly MSE decreases as the sample size increases. the log-log graph is useful for identifying mathematical relationships between sample size &amp; error.</p>
 </div>
 </div>
 </div>
@@ -8889,7 +8914,8 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>fits a straight line through the log-log points and prints its <strong>slope</strong>.</p>
+<p>here, we're fitting a straight line through the log-log points and calculating its <strong>slope</strong>.</p>
+<p>why does the slope matter? it helps us identify how MSE changes when we increase the sample size. we can use the slope to describe the relationship mathematically.</p>
 </div>
 </div>
 </div>
@@ -8929,9 +8955,17 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="keypoint">
-<p>a slope of approximately -1 means MSE is approximately 1/n. and RMSE equals the square root of MSE, RMSE is approximately 1/sqrt(n).
-(keep this in your back pocket, I will explain RMSE in a second).</p>
-<p>a log-log graph is easier to read because linear axes squish large numbers to a near flat line. on log-log, <strong>the rule becomes a straight line and the slope is the rule</strong></p>
+<p>the slope of our log-log graph is approximately <strong>-1</strong>, which tells us that MSE follows a relationship of approximately 1/n.</p>
+<ul>
+<li>a log-log graph makes this relationship easier to recognize. on these axes, a power relationship becomes a straight line, and the slope tells us how quickly the error changes as sample size increases.</li>
+</ul>
+<p>--&gt; when we increase the sample size, MSE decreases at a predictable rate. doubling the sample size cuts the MSE in half, while quadrupling the sample size cuts MSE to about 1/4.</p>
+<p>but remember!</p>
+<ul>
+<li>MSE is measured in minutes squared. to get back to minutes, we take its square root. this gives us <strong>RMSE (root mean squared error)</strong>, which follows a different relationship: RMSE ≈ 1/√n</li>
+</ul>
+<p>this is important because RMSE is easier to interpret in our clinic example. it tells us the typical size of our estimation error in minutes.</p>
+<p>we'll use this relationship to answer the main question: <strong>how much more data do we need to cut our error in half?</strong></p>
 </div>
 </div>
 </div>
@@ -8944,7 +8978,9 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p class="kicker">stop 4 of 4 · the diagnosis</p>
-<h2 id="part-4:-answering-the-question">part 4: answering the question<a class="anchor-link" href="#part-4:-answering-the-question">¶</a></h2><p>error in <em>minutes</em> is the square root of MSE (RMSE). each row doubles n.</p>
+<h2 id="part-4:-answering-the-question">part 4: answering the question<a class="anchor-link" href="#part-4:-answering-the-question">¶</a></h2><p>now we're bringing everything together to figure out how sample size affects our estimation error.</p>
+<p>we take square root of MSE to get RMSE, putting our error back into minutes, making it easier to understand how far our estimated average wait time typically is from the true average.</p>
+<p>each row in our table doubles the sample size, allowing us to compare how much the error decreases as we collect more patient data.</p>
 </div>
 </div>
 </div>
@@ -8956,8 +8992,10 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>takes the square root of MSE to get back to <strong>minutes</strong> (RMSE). the two new columns compare each row's error to the row above it (<strong>1/2</strong> the data) and to the row two above it (<strong>1/4</strong> the data).</p>
-<p>for example, an n of 40 gives an RMSE that is 0.513 the RMSE given by an n of 10. (roughly half the RMSE!).</p>
+<p>here, we take the square root of each MSE value to calculate RMSE. we then add two columns to help us compare the results</p>
+<p>the first compares each RMSE to the previous sample size, which represents doubling the amount of data. the second compares it to the samples size two rows earlier, which represents quadrupling the amount of data.</p>
+<p>for example, when we increase the sample size from 10 to 40, the RMSE ratio is approximately <strong>0.513</strong>. This means the error at n = 40 is only about 51.5% of the error at n = 10.</p>
+<p>that's pretty close the cutting the error in half! this is evidence that quadrupling the sample size reduces RMSE by approximately 50%.</p>
 </div>
 </div>
 </div>
@@ -9107,7 +9145,8 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>a head-to-head check starting from the researcher's 100 observations: n = <strong>100, 200, 400</strong>, with 10,000 studies each. the last column shows each error as a fraction of the n = 100 error.</p>
+<p>now we're doing a more direct comparison using the original sample of 100 patients.</p>
+<p>we run 10,000 simulated studies at each of three sample sizes: n = 100, 200m 400. the final column compares each RMSE to the original n = 100 result.</p>
 </div>
 </div>
 </div>
@@ -9196,9 +9235,9 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="keypoint">
-<p><strong>doubling n (100 --&gt; 200) only cuts the error by about 29%. quadrupling (100 --&gt; 400) halves it.</strong></p>
-<p>in clinic terms: with 100 patients, the average wait is typically off by about 1 minute; with 400, about 0.5 minutes.</p>
-<p>this follows a pattern of <strong>diminishing returns</strong>. halving the error again takes 1,600 patients (quadruple n again). a 10x smaller error takes 100x the data! rough.</p>
+<p>results show something pretty important: <strong>doubling the sample size (100 -&gt; 200) only reduces RMSE by about 30%, while quadrupling it (100 -&gt; 400) reduces RMSE by approximately 50%.</strong></p>
+<p>in our clinic example, a study with 100 patients has a typical estimation error of about 1 minute. increasing the sample to 400 patients brings that error down to about 0.5 minutes.</p>
+<p>this is an example of <strong>diminishing returns</strong>. the more data we already have, the more additional observations we need to make the same improvement in precision.</p>
 </div>
 </div>
 </div>
@@ -9211,7 +9250,11 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>14 pretend studies, each adding <strong>one patient at a time</strong> up to 1,600. each line is a study's running average. the shaded band is the typical miss, 15 ± σ/√n, and the bars mark it at n = 100, 400 and 1,600 (each 4× the last).</p>
+<p>the animation follows 14 different pretend studies, each adding <strong>one patient at a time</strong> up to 1,600.</p>
+<p>each line is a study's running average wait time. at the beginning, the averages jump around quite a bit because each new patient has a large influence on the estimate. as more patients are added. the averages begin to settle closer to the true population mean of 15 minutes.</p>
+<p>the shaded area is the typical range of sampling error around the true mean, calculated using 15 ± σ/√n. this band gets narrower as the sample size increases</p>
+<p>the vertical markers highlight sample sizes at n = 100, 400 and 1,600 patients(each 4× the last), the width of the band is cut in half.</p>
+<p>this gives us a visual way to understand why larger samples produce more reliable estimates: individual observations have less influence, and the running averages become more stable.</p>
 </div>
 </div>
 </div>
@@ -9339,7 +9382,13 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="rx">
-<h3 id="take-home-message">take home message<a class="anchor-link" href="#take-home-message">¶</a></h3><!-- TODO (you): how much more data to cut the error in half? point to the table/figure above. -->
+<h3 id="take-home-message">take home message<a class="anchor-link" href="#take-home-message">¶</a></h3><p>you need approximately <strong>4 times as much data</strong> to cut the RMSE (root mean squared error) in half.</p>
+<ul>
+<li><p><strong>evidence</strong> the n = 100/200/400 table &amp; RMSE ratio column show that when the sample size quadruples, the RMSE ratio drops to approximately 0.5</p>
+</li>
+<li><p><strong>bottom line</strong> to reduce prediction error by 50%, you generally need four times as many observations, assuming other conditions stay the same.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
@@ -9353,8 +9402,10 @@ $$</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p class="kicker">bonus · referral to a specialist</p>
 <h2 id="bonus-(option-A):-quantiles-and-the-density">bonus (option A): quantiles and the density<a class="anchor-link" href="#bonus-(option-A):-quantiles-and-the-density">¶</a></h2><p><em>does the 1/n law always tell the whole story?</em></p>
-<!-- TODO (you): what's a quantile / percentile in plain words? why might someone care about the
-     90th percentile wait time instead of the average? -->
+<p><strong>quantile</strong> = value that divides data into portions &amp; tells you how a particular observation compares to the rest of the data</p>
+<ul>
+<li>a clinic cares about the 90th percentile wait instead of average because it helps identify whether some patients are experiencing unusually long waits, even if the average looks reasonable.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -9365,9 +9416,13 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="the-true-quantiles">the true quantiles<a class="anchor-link" href="#the-true-quantiles">¶</a></h3><p>for shape = 2 the gamma CDF has a closed form, $F(x) = 1 - e^{-x/\theta}\left(1 + \frac{x}{\theta}\right)$,
-so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at where the function hits that percentile</strong>).</p>
-<p>there's no neat formula for that x, so it's found by bisection (keep halving the interval).</p>
+<h3 id="the-true-quantiles">the true quantiles<a class="anchor-link" href="#the-true-quantiles">¶</a></h3><p>since we're using a gamma distribution with a shape parameter of 2, we can calculate its cumulative distribution function (CDF) using:
+F(x) = 1 − e^(−x/θ)(1 + x/θ)</p>
+<p>the CDF tells us the probability that a patient's wait time is less than or equal to a particular value, x.</p>
+<p>to find a specific quantile, we need to figure out which wait time corresponds to a particular percentile. for example, the 90th percentile is the wait time where the CDF = 0.90.</p>
+<p>in other words, we're looking for the value of x where the cumulative probability reaches our desired percentage.</p>
+<p>there isn't a simple algebraic formula for solving this equation directly, so we use <strong>bisection</strong> instead. this method repeatedly cuts the search interval in half until we get sufficiently close to the correct wait time.</p>
+<p>this gives us the true quantiles that we can later compare against the quantiles estimated from our simulated samples.</p>
 </div>
 </div>
 </div>
@@ -9379,8 +9434,8 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>writes out the gamma <strong>CDF</strong> (cumulative distribution function, the chance a wait is ≤ x), then uses bisection (keep cutting the search range in half) to find the wait times where it hits <strong>10%, 50%, 90%, 99%</strong>.</p>
-<p>the table checks these against the 100,000 draws and lists how tall the density curve is at each one.</p>
+<p>this section defines the gamma CDF &amp; uses the bisection method to find the wait times corresponding to the <strong>10th, 50th, 90th, &amp; 99th percentiles</strong>.</p>
+<p>the resulting table compares these theoretical quantiles with the quantiles calculated from our 100,000 simulated wait times. it also shows the height of the density curve at each quantile, which will become important when we look at why some quantiles are harder to estimate than others.</p>
 </div>
 </div>
 </div>
@@ -9495,7 +9550,9 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="a-quantile-estimator">a quantile estimator<a class="anchor-link" href="#a-quantile-estimator">¶</a></h3><p>same idea as <code>q90</code> on the assignment page: a function that takes the R-by-n matrix and returns one estimate per row. testing on a tiny matrix first.</p>
+<h3 id="a-quantile-estimator">a quantile estimator<a class="anchor-link" href="#a-quantile-estimator">¶</a></h3><p>so far, we've used the sample mean as our estimator, but now we're going to switch things up.</p>
+<p>we want to create a function that estimates a particular quantile from each simulated study. the function will take an R x n matrix of observations &amp; return one estimated function without having to rewrite the entire simulation.</p>
+<p>before using it with thousands of observations, we'll test it on a small example where we can easily check the answer ourselves.</p>
 </div>
 </div>
 </div>
@@ -9507,7 +9564,9 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>builds an estimator for any percentile <strong>p</strong>, set up just like <code>np.mean</code> so it can plug straight into <code>sim_errors</code>. it's tested on a tiny 2-row table where the answer is easy to check by hand.</p>
+<p>here, we create that function to calculate any percentile we choose.</p>
+<p>set up just like <code>np.mean</code>, we can plug it straight into <code>sim_errors</code> function &amp; simply just change the value of <strong>p</strong> for our target percentile.</p>
+<p>first, it's tested on a tiny 2-row table where the answer is easy to check by hand.</p>
 </div>
 </div>
 </div>
@@ -9553,7 +9612,10 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>reuses <code>sim_errors</code> at n = 100, once for the <strong>median</strong> and once for the <strong>90th percentile</strong>, each compared to its own true value, and prints both MSEs.</p>
+<p>now that our quantile estimator is working, we can use it compare the accuracy of two different estimates: the <strong>median (50th percentile)</strong> and the <strong>90th percentile</strong>.</p>
+<p>we run 2,000 simulated studies with 100 patients each. for both quantiles, we calculate the difference between the estimated value &amp; its corresponding true population value.</p>
+<p>we then square &amp; average those errors to get the MSE for each quantile.</p>
+<p>this comparison helps us understand whether some parts of the distribution are easier to estimate than others. after all, estimating the middle of the distribution might be different from estimating a value closer to the upper tail.</p>
 </div>
 </div>
 </div>
@@ -9595,7 +9657,9 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="MSE-v.-n-for-each-quantile">MSE v. n for each quantile<a class="anchor-link" href="#MSE-v.-n-for-each-quantile">¶</a></h3><p>same doubling sample sizes as part 3. each pretend study is drawn once and all four quantiles are computed from the same sample (faster than calling <code>sim_errors</code> four times).</p>
+<h3 id="MSE-v.-n-for-each-quantile">MSE v. n for each quantile<a class="anchor-link" href="#MSE-v.-n-for-each-quantile">¶</a></h3><p>now we're repeating the experiment from Part 3, but instead of only looking at the sample mean, we're estimating four different quantiles.</p>
+<p>for each sample size, we generate a set of simulated studies &amp; calculate all four quantiles from the same sample. this is more efficient than running four completely separate simulations because we can reuse the same observations.</p>
+<p>we're compare how the MSE changes as the sample size increases for each percentile.</p>
 </div>
 </div>
 </div>
@@ -9607,7 +9671,8 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>the part 3 experiment again, now for <strong>four percentiles</strong> at once: for each n, 2,000 studies, all four percentiles from each, then an MSE for each. one line per percentile on log-log axes, with the sample mean from part 3 dashed in for comparison.</p>
+<p>code for the instructions above. we run 2,000 simulated studies, plotting the results on a log-log graph.</p>
+<p>the dashed line represents the sample mean results from part 3. it gives us a reference point so we can compare how the quantiles behave relative to the mean as sample size increases.</p>
 </div>
 </div>
 </div>
@@ -9668,7 +9733,9 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>fits a straight line to each percentile's log-log points and lists its <strong>slope</strong> and <strong>intercept</strong>, plus its MSE at n = 160.</p>
+<p>here, we fit a straight line to each percentile's log-log points.</p>
+<p>we calculate its <strong>slope</strong> and <strong>intercept</strong>, plus its MSE at n = 160. the slope helps us understand how quickly the MSE decreases as sample size increases, while the intercept helps explain how much error each quantile starts with.</p>
+<p>comparing these values will help us determine whether all quantiles benefit from additional data at the same rate.</p>
 </div>
 </div>
 </div>
@@ -9769,7 +9836,10 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="keypoint">
-<p>same slope, different intercepts: every percentile follows the 1/n law, but some start out much less precise. we will dive deeper into their slopes, later. stash this graph into your back pocket.</p>
+<p>an important thing to notice is that the lines have approximately the <strong>same slope but different intercepts.</strong></p>
+<p>this means that the quantiles generally follow the same 1/n relationship as sample size increases. in other words, their MSE decreases at approximately the same rate.</p>
+<p>however, they don't all start at teh same level of error. some quantiles have much higher MSE values than others, meaning they are harder to estimate accurately even when they benefit from additional observations at a similar rate.</p>
+<p>so, the important distinction is between teh <strong>rate</strong> at which error decreases and the <strong>amount</strong> of error we start with. more data helps all of them, but some quantiles require more observations to reach the same level of precision.</p>
 </div>
 </div>
 </div>
@@ -9793,7 +9863,9 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>redraws the wait-time curve and marks each true percentile with a line up to the curve, labelled with its value and the curve's <strong>height</strong> there.</p>
+<p>this graph shows the gamma density curve again, but now we've marked the true values of each percentile.</p>
+<p>each vertical line represents a quantile, and its height shows the density of the distribution at that particular wait time.</p>
+<p>this is important because the density helps explain how sensitive a quantile estimate is to change in the data. we'll use this graph to understand why estimating some percentiles requires more observations than others.</p>
 </div>
 </div>
 </div>
@@ -9849,7 +9921,11 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>40 pretend studies of <strong>100 patients</strong> each. every frame is a new study: its patients are the tick marks along the bottom, and its four estimated percentiles drop onto the strip above the curve. old estimates stay behind as faint dots, so the width of each cloud shows how much that percentile wobbles from study to study.</p>
+<p>this animation shows <strong>40 simulated studies</strong>, each containing 100 patients.</p>
+<p>every frame is a new study: its patients are the tick marks along the bottom. above the curve, we plot the estimated values of the four quantiles: 10th, 50th, 90th, and 99th percentiles.</p>
+<p>as more studies are added, the estimated quantiles begin to form clouds of points. the width of each cloud shows how much that particular quantile varies from one study to another.</p>
+<p>a wider cloud means the estimates fluctuate more, while a narrower cloud means they are more consistent.</p>
+<p>this makes it easier to visually compare which quantiles are harder to estimate accurately using teh same sample size.</p>
 </div>
 </div>
 </div>
@@ -9920,11 +9996,14 @@ so the true p-th quantile $q_p$ is the x where $F(x) = p$. (<strong>find x at wh
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="keypoint">
-<p>where the curve is low (the tail on the right), a tiny wobble in probability becomes a big wobble in minutes. this is because there are fewer observations nearby (hence the density).</p>
-<p>all 4 quantiles come from the same samples, so the gaps between the lines reflect the quantiles themselves, not different random draws.</p>
-<p>the 10th percentile &amp; the median sit at the same height... yet the median's MSE is roughly 2.7x larger.
-why?</p>
-<p>the p(1-p) term causes this &amp; the count is noisiest at p = 0.5. (peak on graph). the 10th percentile is even tighter than the mean. so the density isn't exactly the whole story. lets keep moving!</p>
+<p>one important pattern is that quantiles located in areas where the denisty curve is low tend to have more variable estimates.</p>
+<p>why? because there are fewer observations concentrated around those values. when the density is low, even a small change in cumulative probability can translate into a much larger change in the estimated wait time.</p>
+<p>this is especially noticeable in the upper tail. a small change in which patients end up in our sample can shift the estimated 90th or 99th percentile quite a bit.</p>
+<p>another important detail is that all four quantiles are calculated from the <strong>same simulated samples</strong>. this means the differences we see between their estimated values aren't caused by using different random samples. they reflect how each quantile behaves within the same data.</p>
+<p>interestingly, the 10th percentile and median sit at almost exactly the same height on the density curve. however, the median's MSE is approximately <strong>2.8 times larger</strong>.</p>
+<p>sooooo, density alone doesn't explain everything. we also need to consider the p(1-p) part of the theoretical formula.</p>
+<p>this term is largest at p = 0.5, which explains why the median has a larger MSE than the 10th percentile, even though they have similar density values.</p>
+<p>the big takeaway is that quantile precision depends on two things: <strong>the density at the quantile and the percentile itself.</strong></p>
 </div>
 </div>
 </div>
@@ -9936,10 +10015,18 @@ why?</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="going-further:-does-the-simulation-match-the-theory?">going further: does the simulation match the theory?<a class="anchor-link" href="#going-further:-does-the-simulation-match-the-theory?">¶</a></h3><p>for large n, the MSE of the sample p-th quantile is approximately</p>
+<h3 id="going-further:-does-the-simulation-match-the-theory?">going further: does the simulation match the theory?<a class="anchor-link" href="#going-further:-does-the-simulation-match-the-theory?">¶</a></h3><p>for larger sample sizes, the MSE of a sample p-th quantile is approximated using:</p>
 <p>$$
 \text{MSE} \approx \frac{p\,(1-p)}{n \, f\!\left(q_{p}\right)^{2}}
 $$</p>
+<p>this formula helps explain why different quantile have different levels of accuracy.</p>
+<p>there are three main things to notice</p>
+<ul>
+<li><strong>p(1 - p):</strong> represents the percentile itself and is largest at the median (p = 0.5).</li>
+<li><strong>n:</strong> sample size. as n increases, MSE decreases.</li>
+<li><strong>f(qₚ):</strong> represents the height of the density curve at the quantile we're estimating. when the density is low, MSE increases.</li>
+</ul>
+<p>quantiles are easier to estimate when there are more observations concentrated around them. when the density is low, small changes in probability can create larger changes in the estimated wait time.</p>
 </div>
 </div>
 </div>
@@ -9951,7 +10038,10 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>plugs every row into the large-n formula <strong>p(1 − p) / (n · f(q_p)²)</strong> and divides the simulated MSE by it. a ratio near <strong>1</strong> means simulation and formula agree.</p>
+<p>here, we take the theoretical MSE formula and apply it to every percentile &amp; sample size in our simulation.</p>
+<p>we then divide the simulated MSE by the theoretical MSE to calculate a ratio.</p>
+<p>a ratio close to <strong>1</strong> means our simulation results are very close to what the mathematical formula predicts. a ratio above or below 1 means the simulated error is higher or lower than the theoretical approximation.</p>
+<p>this is a useful way to check whether our simulation supports the theory, especially as sample size increases.</p>
 </div>
 </div>
 </div>
@@ -10097,7 +10187,9 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="codenote">
-<p>simulation (dots) and formula (dotted lines) for each percentile, on one plot.</p>
+<p>this graph puts the simulated results and theoretical predictions together.</p>
+<p>the dots represent the MSE values from our simulations, while the dotted lines represent the values predicted by the theoretical formula.</p>
+<p>comparing them helps us see how closely the simulation follows the expected mathematical relationship for each percentile.</p>
 </div>
 </div>
 </div>
@@ -10147,10 +10239,15 @@ $$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>every line has a slope of approximately -1, so a line that sits an x amount higher needs x amount the data for the same precision.</p>
-<p>the 99th's slope is -0.883 rather than -1 because with n = 10, you expect only 0.1 observations about the 99th percentile, so the estimate is basically the sample maximum.</p>
-<p>the 10th's slope at -1.06 has the same effect in reverse.</p>
-<p>larger n is important particularly in these percentiles, think: n(1-p) [look at formula]. that's 0.1 at n = 10 versus 51 at n = 5120!! HUUUGE DIFFERENCE. MASSIVE EVEN.</p>
+<p>the first thing to notice is that the lines generally have slopes close to <strong>-1.</strong> this supports the idea that MSE decreases at approximately the rate of 1/n for the different quantiles.</p>
+<p>however, the lines sit at different heights. this means that even though the quantiles improve at roughly the same rate, some still have much larger errors than others.</p>
+<p>the 99th percentile has a slope of approximately -0.883 instead of -1. one reason is that estimating extreme percentiles becomes difficult with small samples. ie, with n = 10, we would expect only 0.1 observations in the upper 1% of the distribution. that isn't even one full observation! as a result, the estimated 99th percentile is heavily influenced by the largest observation in the sample.</p>
+<p>the 10th percentile shows a similar issue in the opposite direction, with a slope of approximately -1.06. with small samples, there aren't many observations in the lower tail either, which makes the estimate less stable.</p>
+<p>this is why sample size matters so much when estimating extreme quantiles. we need enough observations in the relevant tail to estimate its position reliably.</p>
+<p>for the 99th percentile, we can think about n(1 - p), which represents the expected number of observations above that percentile. for the 10th percentile, the corresponding quantity is np, representing the expected number below it.</p>
+<p>for example, at n = 10, we expect only 0.1 observations in either relevant tail. at n = 1,520, we expect about 51.2 observations in each tail.</p>
+<p>that's a HUGE difference! having more observations in the tails gives us a much better chance of estimating extreme percentiles consistently.</p>
+<p>overall, the results show that the 1/n relationship is a useful large-sample approximation, but smaller samples can behave differently, especially when we're estimating values near the ends of a distribution.</p>
 </div>
 </div>
 </div>
@@ -10162,10 +10259,15 @@ $$</p>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <div class="rx">
-<h3 id="bonus-take-home">bonus take home<a class="anchor-link" href="#bonus-take-home">¶</a></h3><p><strong>4x the data still halves the error for every quantile</strong>, once n is large enough. the formula ignores bias in small samples.</p>
-<p>the 1/n law gives the <strong>rate</strong>, not the <strong>level</strong>. the constant decides how much data you need.</p>
-<p>big sample. mmm. good. 4x still half error.</p>
-<p>small sample. mmm. not so good. bias. not reliable.</p>
+<h3 id="bonus-take-home">bonus take home<a class="anchor-link" href="#bonus-take-home">¶</a></h3><p>the main takeaway from the quantile analysis is that <strong>quadrupling the sample size approximately cuts the error in half for every quantile, once the sample is large enough.</strong></p>
+<p>however, there's an important catch: the theoretical formula is a large-sample approximation, so it doesn't fully account for bias &amp; other small-sample issues.</p>
+<p>a few things to remember:</p>
+<ul>
+<li><strong>the 1/n law tells us the rate, not the starting point.</strong> different quantiles can have very different MSE values, even if their errors decrease at approximately the same rate. the constant in the formula determines how much data we need to reach a certain level of precision.</li>
+<li><strong>large samples are more reliable.</strong> as we collect more observations, our estimates become more stable and the theoretical approximation becomes more useful.</li>
+<li><strong>small samples can be misleading.</strong> this is especially true for extreme quantiles, like the 10th &amp; 99th percentiles, because there are fewer observations in the tails. their estimates are heavily influenced by individual observations.</li>
+</ul>
+<p>OVERALL, more data improves precision, &amp; quadrupling the sample size generally cuts the RMSE in half. but when we're working with quantiles, we also need to think about where those quantiles fall in the distribution &amp; whether our sample is large enough to estimate them reliably.</p>
 </div>
 </div>
 </div>
